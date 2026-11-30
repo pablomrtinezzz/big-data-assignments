@@ -62,3 +62,7 @@ matmul_parallel
 *~
 *.bak
 *.tmp
+
+# Personal defense guides (local only)
+**/GUIA_*
+**/guia_*

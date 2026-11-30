@@ -25,11 +25,10 @@ plots:
 report: plots
 	@if [ -f report/report.typ ]; then $(TYPST) compile report/report.typ ./Assignment03_Martinez_Report.pdf; fi
 
-presentation: plots
-	@if [ -f presentation/presentation.typ ]; then \
-		$(TYPST) compile presentation/presentation.typ presentation/Assignment03_Presentation.pdf; \
-		$(TYPST) compile --format png --ppi 200 presentation/presentation.typ presentation/slides/slide_{p}.png; \
-	fi
+presentation:
+	$(PYTHON) presentation/make_figures.py
+	$(TYPST) compile presentation/presentation.typ presentation/Assignment03_Presentation.pdf
+	$(TYPST) compile presentation/guia_defensa.typ presentation/GUIA_DEFENSA_ES.pdf
 
 package: report presentation
 	rm -f Assignment03_Martinez_Materials.zip

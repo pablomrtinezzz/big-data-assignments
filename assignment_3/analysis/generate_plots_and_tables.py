@@ -22,11 +22,9 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, ".."))
 BENCH_DIR = os.path.join(PROJECT_DIR, "benchmarks", "results")
 REPORT_FIG_DIR = os.path.join(PROJECT_DIR, "report", "figures")
-PRES_FIG_DIR = os.path.join(PROJECT_DIR, "presentation", "figures")
 REPORT_DIR = os.path.join(PROJECT_DIR, "report")
 
 os.makedirs(REPORT_FIG_DIR, exist_ok=True)
-os.makedirs(PRES_FIG_DIR, exist_ok=True)
 
 # Publication style configuration
 plt.rcParams.update({
@@ -90,7 +88,6 @@ def plot_strong_scaling_and_speedup(parallel_df: pd.DataFrame):
     plt.tight_layout()
     fig.savefig(os.path.join(REPORT_FIG_DIR, "fig1_strong_scaling_and_speedup.pdf"))
     fig.savefig(os.path.join(REPORT_FIG_DIR, "fig1_strong_scaling_and_speedup.png"))
-    fig.savefig(os.path.join(PRES_FIG_DIR, "fig1_strong_scaling_and_speedup.png"))
     plt.close()
     print("  [GENERATED] fig1_strong_scaling_and_speedup")
 
@@ -128,7 +125,6 @@ def plot_efficiency_and_regimes(parallel_df: pd.DataFrame):
     plt.tight_layout()
     fig.savefig(os.path.join(REPORT_FIG_DIR, "fig2_efficiency_and_oversubscription.pdf"))
     fig.savefig(os.path.join(REPORT_FIG_DIR, "fig2_efficiency_and_oversubscription.png"))
-    fig.savefig(os.path.join(PRES_FIG_DIR, "fig2_efficiency_and_oversubscription.png"))
     plt.close()
     print("  [GENERATED] fig2_efficiency_and_oversubscription")
 
@@ -170,7 +166,6 @@ def plot_scheduling_heterogeneity(parallel_df: pd.DataFrame):
     plt.tight_layout()
     fig.savefig(os.path.join(REPORT_FIG_DIR, "fig3_scheduling_heterogeneity.pdf"))
     fig.savefig(os.path.join(REPORT_FIG_DIR, "fig3_scheduling_heterogeneity.png"))
-    fig.savefig(os.path.join(PRES_FIG_DIR, "fig3_scheduling_heterogeneity.png"))
     plt.close()
     print("  [GENERATED] fig3_scheduling_heterogeneity")
 
@@ -251,7 +246,6 @@ def plot_simd_vectorisation_impact(vector_df: pd.DataFrame):
     plt.tight_layout()
     fig.savefig(os.path.join(REPORT_FIG_DIR, "fig4_simd_vectorisation_impact.pdf"))
     fig.savefig(os.path.join(REPORT_FIG_DIR, "fig4_simd_vectorisation_impact.png"))
-    fig.savefig(os.path.join(PRES_FIG_DIR, "fig4_simd_vectorisation_impact.png"))
     plt.close()
     print("  [GENERATED] fig4_simd_vectorisation_impact")
 

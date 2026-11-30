@@ -1,318 +1,130 @@
-// ==============================================================================
-// PRESENTATION: Assignment 3 - Shared-Memory Parallelism & Vectorisation
-// Author: Pablo Martínez Suárez (ULPGC - Big Data 2026–2027)
-// Format: 16:9 widescreen presentation (4 slides maximum)
-// ==============================================================================
+// Assignment 3 — 4-slide deck (simple & visual). Build: typst compile presentation.typ Assignment03_Presentation.pdf
+#let ink = rgb("#1F2A44")
+#let grey = rgb("#8A93A6")
+#let light = rgb("#F3F5F9")
+#let blue = rgb("#3D6FE0")
+#let coral = rgb("#F25F5C")
+#let teal = rgb("#2A9D8F")
 
-#set page(
-  paper: "presentation-16-9",
-  margin: (x: 1.2cm, top: 0.8cm, bottom: 0.7cm),
-  fill: rgb("#0B0F19")
-)
+#set page(width: 33.867cm, height: 19.05cm, margin: (x: 1.8cm, y: 1.4cm), fill: white)
+#set text(font: "Avenir Next", size: 19pt, fill: ink)
+#set par(leading: 0.6em)
 
-#set text(
-  font: ("Helvetica Neue", "Arial"),
-  fill: rgb("#F8FAFC"),
-  size: 9.5pt,
-  weight: "regular"
-)
-
-// Brand and Theme Colors
-#let c-bg-card = rgb("#151F32")
-#let c-border = rgb("#22314E")
-#let c-blue = rgb("#38BDF8")
-#let c-green = rgb("#34D399")
-#let c-amber = rgb("#FBBF24")
-#let c-rose = rgb("#F87171")
-#let c-purple = rgb("#A78BFA")
-#let c-text-muted = rgb("#94A3B8")
-#let c-text-dim = rgb("#64748B")
-
-// Reusable card container
-#let card(title: none, border-color: c-border, fill: c-bg-card, inset: 7pt, radius: 5pt, body) = {
-  rect(
-    width: 100%,
-    stroke: 1pt + border-color,
-    fill: fill,
-    radius: radius,
-    inset: inset
-  )[
-    #if title != none [
-      #block(below: 5pt)[
-        #text(weight: "bold", size: 9.5pt, fill: c-blue)[#title]
-      ]
-    ]
+#let slide(num, kicker, title, body) = {
+  block(width: 100%, height: 100%)[
+    #text(size: 13pt, weight: "semibold", fill: blue, tracking: 1.5pt)[#upper(kicker)]
+    #v(-0.3em)
+    #text(size: 34pt, weight: "bold")[#title]
+    #v(0.5em)
     #body
+    #place(bottom + right, text(size: 11pt, fill: grey)[Assignment 3 · Big Data · #num / 4])
   ]
 }
 
-// Reusable stat metric box
-#let stat-box(value, label, sublabel: none, accent: c-blue) = {
-  rect(
-    width: 100%,
-    stroke: 1pt + c-border,
-    fill: rgb("#111827"),
-    radius: 4pt,
-    inset: (x: 6pt, y: 5pt)
-  )[
-    #text(weight: "bold", size: 14pt, fill: accent)[#value] \
-    #v(-3pt)
-    #text(weight: "bold", size: 8pt, fill: rgb("#F1F5F9"))[#label]
-    #if sublabel != none [
-      \ #text(size: 6.8pt, fill: c-text-dim)[#sublabel]
-    ]
-  ]
-}
-
-// Slide Header component
-#let slide-header(number, tag, title, subtitle) = [
-  #grid(
-    columns: (1fr, auto),
-    gutter: 10pt,
-    align: (left, right),
-    [
-      #box(fill: rgb("#1E293B"), radius: 3pt, inset: (x: 5pt, y: 2pt))[
-        #text(size: 7pt, weight: "bold", fill: c-blue, tracking: 1.5pt)[#upper(tag)]
-      ]
-      #v(2pt)
-      #text(size: 16pt, weight: "bold", fill: rgb("#FFFFFF"))[#title] \
-      #v(-3pt)
-      #text(size: 8.5pt, fill: c-text-muted)[#subtitle]
-    ],
-    [
-      #v(4pt)
-      #text(size: 9.5pt, weight: "bold", fill: c-text-dim)[SLIDE ]
-      #text(size: 15pt, weight: "bold", fill: c-blue)[#number]
-      #text(size: 9.5pt, fill: c-text-dim)[\/ 04]
-    ]
-  )
-  #v(3pt)
-  #line(length: 100%, stroke: 0.75pt + c-border)
-  #v(5pt)
+#let stat(value, label, color: ink) = box(
+  width: 100%, inset: (x: 16pt, y: 13pt), radius: 12pt, fill: light,
+)[
+  #text(size: 34pt, weight: "bold", fill: color)[#value] \
+  #v(-0.4em)
+  #text(size: 14.5pt, fill: grey)[#label]
 ]
 
-// ==============================================================================
-// SLIDE 1: RESEARCH OBJECTIVE & EXPERIMENTAL RIGOR
-// ==============================================================================
-#slide-header(
-  "01",
-  "Experimental Rigor & Protocol",
-  "Shared-Memory Parallelism & Vectorisation on Asymmetric Silicon",
-  "Evaluating Strong Scaling, OpenMP Runtime Overhead, and Scheduling on Apple M2 (4P + 4E Cores)"
-)
+#let pill(body, color) = box(inset: (x: 10pt, y: 5pt), radius: 20pt, fill: color.lighten(85%))[
+  #text(size: 14pt, weight: "semibold", fill: color)[#body]
+]
 
-#grid(
-  columns: (1.1fr, 0.9fr),
-  gutter: 10pt,
-  [
-    #card(title: "Research Objective & Hypotheses", border-color: c-border)[
-      #text(size: 9pt, fill: rgb("#E2E8F0"))[
-        *Core Question:* How does thread count $p in [1, 16]$ govern execution time, speedup $S(p)$, and efficiency $E(p)$ of matrix multiplication on asymmetric multi-core hardware?
-      ]
-      #v(4pt)
-      #rect(width: 100%, stroke: none, fill: rgb("#0D1524"), radius: 4pt, inset: 6pt)[
-        #grid(
-          columns: (auto, 1fr),
-          gutter: 6pt,
-          [#text(weight: "bold", size: 8pt, fill: c-blue)[Kernel:]],
-          [#text(size: 8pt)[Loop-reordered $i-k-j$ (stride-1 on $B, C$). Parallelized over outer loop $i$.]],
-          [#text(weight: "bold", size: 8pt, fill: c-blue)[Baseline:]],
-          [#text(size: 8pt)[Identical algorithm in pure sequential C without OpenMP runtime linking.]],
-          [#text(weight: "bold", size: 8pt, fill: c-blue)[Safety:]],
-          [#text(size: 8pt)[Zero data races: each row $i$ of $C$ is private to its owning worker thread.]]
+// ───────────────────────── 1. The question ─────────────────────────
+#slide(1, "Parallel matrix multiplication", [Can more threads make $C = A times B$ faster?])[
+  #grid(columns: (1.05fr, 1fr), gutter: 1.4cm,
+    [
+      #text(size: 20pt)[Same $i$-$k$-$j$ algorithm, split across *1 → 16 threads* with OpenMP, plus an optional *ARM NEON SIMD* version.]
+      #v(0.8em)
+      #grid(columns: (1fr, 1fr), gutter: 12pt,
+        stat("8 cores", "Apple M2: 4 fast + 4 slow"),
+        stat("64–2048", "matrix size n"),
+        stat("1 → 16", "threads p"),
+        stat("119 / 119", "correctness tests passed", color: teal),
+      )
+    ],
+    [
+      // Row-ownership diagram: each thread writes its own rows of C
+      #v(0.3em)
+      #text(size: 15pt, fill: grey)[Each thread owns *whole rows* of $C$ → no race conditions, no locks]
+      #v(0.4em)
+      #let colors = (blue, blue, teal, teal, coral, coral, rgb("#E9B44C"), rgb("#E9B44C"))
+      #block(radius: 10pt, clip: true, stroke: 1pt + grey.lighten(50%))[
+        #grid(columns: 1, rows: 26pt,
+          ..range(8).map(i => block(width: 100%, height: 26pt, fill: colors.at(i).lighten(70%), inset: (x: 12pt))[
+            #align(horizon)[#text(size: 13pt, fill: colors.at(i).darken(20%), weight: "semibold")[thread #(calc.quo(i, 2) + 1)] #h(1fr) #text(size: 12pt, fill: grey)[row #(i + 1)]]
+          ])
         )
       ]
-    ]
-
-    #v(4pt)
-
-    #card(title: "Hardware Specifications & Execution Environment", border-color: c-border)[
-      #grid(
-        columns: (1fr, 1fr),
-        gutter: 6pt,
-        [
-          #text(weight: "bold", size: 7.5pt, fill: c-blue)[ASYMMETRIC CPU] \
-          #text(size: 8.5pt, weight: "bold")[Apple M2 (ARMv8.5-A)] \
-          #text(size: 7.5pt, fill: c-text-muted)[4P (Avalanche @ 3.5 GHz) \ 4E (Blizzard @ 2.4 GHz) \ 8 physical execution contexts]
-        ],
-        [
-          #text(weight: "bold", size: 7.5pt, fill: c-blue)[MEMORY & TOOLCHAIN] \
-          #text(size: 8.5pt, weight: "bold")[8.0 GB Unified LPDDR5] \
-          #text(size: 7.5pt, fill: c-text-muted)[100 GB/s bandwidth \ Clang 21.0 + OpenMP 23.1 \ Monotonic CLOCK_MONOTONIC]
-        ]
-      )
-    ]
-  ],
-  [
-    #card(title: "Controlled Common Protocol", border-color: c-border)[
-      #grid(
-        columns: (1fr, 1fr),
-        gutter: 5pt,
-        stat-box("8 Cores", "Physical Capacity", sublabel: "4P (High IPC) + 4E (Low Power)", accent: c-blue),
-        stat-box("< 10⁻¹²", "Numerical Error", sublabel: "Verified vs NumPy BLAS", accent: c-green),
-        stat-box("1 to 16", "Thread Range", sublabel: "Testing oversubscription p > 8", accent: c-amber),
-        stat-box("5 Reps", "Statistical Rigor", sublabel: "Medians + IQR, 1 warmup disc.", accent: c-purple)
-      )
-      #v(4pt)
-      #text(size: 7.5pt, fill: c-text-muted)[
-        *Protocol Compliance (Course Spec p. 2, 6):*
-        - Shared deterministic 64-bit SplitMix64 PRNG ($S=42$) across all tests.
-        - Strict timing boundary: memory allocation and initialization excluded.
-        - Checksum validation prevents Dead Code Elimination (DCE).
-      ]
-    ]
-  ]
-)
+      #v(0.4em)
+      #text(size: 14pt, fill: grey)[Baseline: plain sequential C · median of 5 runs.]
+    ],
+  )
+]
 
 #pagebreak()
 
-// ==============================================================================
-// SLIDE 2: STRONG SCALING & ARCHITECTURAL REGIMES
-// ==============================================================================
-#slide-header(
-  "02",
-  "Empirical Scaling & Speedup",
-  "Strong Scaling Behavior Across Three Microarchitectural Regimes",
-  "Speedup Progression, OpenMP Framework Overhead at p=1, and Oversubscription Penalty"
-)
-
-#grid(
-  columns: (1.2fr, 0.8fr),
-  gutter: 10pt,
-  [
-    #card(title: "Strong Scaling Speedup Curves vs Ideal Linear & Amdahl's Law", inset: 5pt)[
-      #align(center)[
-        #image("figures/fig1_strong_scaling_and_speedup.png", height: 165pt)
-      ]
-    ]
-  ],
-  [
-    #card(title: "The Three Scaling Regimes on Apple M2", border-color: c-border, inset: 6pt)[
-      #text(weight: "bold", size: 8pt, fill: c-blue)[REGIME I: HOMOGENEOUS P-CORES ($p in [1, 4]$)] \
-      #text(size: 7.5pt, fill: rgb("#E2E8F0"))[
-        - High IPC and linear scaling up to $22.8$ GFLOPS ($n=1024$).
-        - At $p=1$, runtime shows $2.1 times$ slowdown vs pure sequential C due to thread-pool barrier initialization.
-      ]
-      #v(3pt)
-      #text(weight: "bold", size: 8pt, fill: c-amber)[REGIME II: HETEROGENEOUS CO-EXECUTION ($p in [5, 8]$)] \
-      #text(size: 7.5pt, fill: rgb("#E2E8F0"))[
-        - 4 Efficiency cores join: lower clock (2.42 GHz) and narrower decode width yield diminishing marginal returns.
-        - Peak throughput reaches $29.6$ GFLOPS (Static) and $33.1$ GFLOPS (Dynamic).
-      ]
-      #v(3pt)
-      #text(weight: "bold", size: 8pt, fill: c-rose)[REGIME III: OVERSUBSCRIPTION ($p in [9, 16]$)] \
-      #text(size: 7.5pt, fill: rgb("#E2E8F0"))[
-        - More threads than 8 physical contexts causes involuntary OS context switching and cache thrashing.
-        - At $n=2048$, runtime regresses from $0.65$s ($p=8$) to $0.80$s ($p=16$).
-      ]
-    ]
-
-    #v(3pt)
-    #grid(
-      columns: (1fr, 1fr),
-      gutter: 4pt,
-      stat-box("0.47x", "p=1 Overhead", sublabel: "Framework cost vs pure seq", accent: c-rose),
-      stat-box("2.51x", "Peak Speedup", sublabel: "At n=1024 (vs pure sequential)", accent: c-green)
-    )
-  ]
-)
+// ───────────────────────── 2. Scaling ─────────────────────────
+#slide(2, "Results · strong scaling (n = 1024)", [More threads help — up to a point])[
+  #grid(columns: (1.55fr, 1fr), gutter: 1cm,
+    image("figures/simple_speedup.png", width: 100%),
+    [
+      #v(0.3em)
+      #stat("0.47×", "1 OpenMP thread is ≈2× slower than plain C (runtime overhead)", color: coral)
+      #v(8pt)
+      #stat("2.24×", "best static speed-up, 8 threads = all physical cores", color: blue)
+      #v(8pt)
+      #stat("16 > 8", "more threads than cores → slower (2048: 0.66 s → 0.80 s)", color: ink)
+    ],
+  )
+]
 
 #pagebreak()
 
-// ==============================================================================
-// SLIDE 3: SCHEDULING STRATEGIES & HETEROGENEITY
-// ==============================================================================
-#slide-header(
-  "03",
-  "Load Balancing & Microarchitecture",
-  "Mitigating Core Asymmetry via Dynamic Scheduling",
-  "Static Work Distribution Stalls at Barrier; Dynamic Scheduling Delivers +11.7% Throughput Boost"
-)
+// ───────────────────────── 3. Scheduling ─────────────────────────
+#slide(3, "Results · fast + slow cores", [Equal work is not fair work])[
+  #grid(columns: (1fr, 1.1fr), gutter: 1.2cm,
+    [
+      #pill("static", grey) #h(6pt) every thread gets the same rows → fast cores *finish and wait* for the slow ones.
+      #v(0.9em)
+      #pill("dynamic, 8", teal) #h(6pt) threads grab 8 rows at a time *when they are free* → fast cores simply do more.
+      #v(1.2em)
+      #stat("+11.7 %", "29.6 → 33.1 GFLOPS · best speed-up 2.51× (n = 1024, p = 8)", color: teal)
+      #v(0.6em)
+      #text(size: 14pt, fill: grey)[Not always: at n = 2048 the shared queue costs more than it saves.]
+    ],
+    image("figures/simple_scheduling.png", width: 92%),
+  )
+]
 
-#grid(
-  columns: (1.2fr, 0.8fr),
-  gutter: 10pt,
-  [
-    #card(title: "Throughput (GFLOPS) Comparison: Static vs Dynamic Chunking", inset: 5pt)[
-      #align(center)[
-        #image("figures/fig3_scheduling_heterogeneity.png", height: 165pt)
-      ]
-    ]
-  ],
-  [
-    #card(title: "The Heterogeneity Bottleneck on Asymmetric SoCs", border-color: c-border, inset: 6pt)[
-      #text(weight: "bold", size: 8pt, fill: c-blue)[WHY STATIC SCHEDULING FAILS ON BIG.LITTLE] \
-      #text(size: 7.5pt, fill: rgb("#E2E8F0"))[
-        Under `schedule(static)`, the loop space $n$ is partitioned into equal slices ($n / p$). \
-        - Fast Performance cores complete their partition in half the time.
-        - P-cores stall idle at the OpenMP implicit barrier waiting for slow Blizzard E-cores to complete their share.
-      ]
-      #v(4pt)
-      #text(weight: "bold", size: 8pt, fill: c-green)[THE DYNAMIC LOAD-BALANCING ADVANTAGE] \
-      #text(size: 7.5pt, fill: rgb("#E2E8F0"))[
-        With `schedule(dynamic, 8)`:
-        - Threads pull small 8-row work chunks from a central work queue.
-        - Faster P-cores process $approx 70%$ of the total rows; slower E-cores handle remaining chunks without causing barrier serialization.
-      ]
-    ]
+#pagebreak()
 
-    #v(4pt)
-    #card(title: "Empirical Gain at p = 8 (n = 1024)", border-color: c-green, inset: 5pt)[
-      #grid(
-        columns: (1fr, 1fr),
-        gutter: 4pt,
-        stat-box("29.6 GFLOPS", "Static Schedule", sublabel: "Barrier wait overhead", accent: c-amber),
-        stat-box("33.1 GFLOPS", "Dynamic (Chunk=8)", sublabel: "+11.7% throughput gain", accent: c-green)
+// ───────────────────────── 4. SIMD + takeaways ─────────────────────────
+#slide(4, "Extension · SIMD & conclusions", [The real limit is memory])[
+  #grid(columns: (1.15fr, 1fr), gutter: 1cm,
+    [
+      #image("figures/simple_simd.png", width: 100%)
+      #v(-0.4em)
+      #text(size: 14pt, fill: grey)[NEON `fmla.2d` does 2 multiply-adds per instruction, yet speed ≈ the same (×0.8–1.07): the loop waits for *data*, not for math.]
+    ],
+    [
+      #v(0.2em)
+      #text(size: 22pt, weight: "bold")[Takeaways]
+      #v(0.3em)
+      #let item(n, color, body) = grid(columns: (34pt, 1fr), gutter: 10pt,
+        circle(radius: 14pt, fill: color)[#align(center + horizon, text(fill: white, weight: "bold", size: 15pt)[#n])],
+        align(horizon, text(size: 17pt, body)),
       )
-    ]
-  ]
-)
-
-#pagebreak()
-
-// ==============================================================================
-// SLIDE 4: VECTORISATION, MEMORY LIMITS & TAKEAWAYS
-// ==============================================================================
-#slide-header(
-  "04",
-  "Vectorisation & Big Data Insights",
-  "ARM NEON SIMD Vectorisation & High-Throughput Takeaways",
-  "Isolating SIMD Gains, Hardware Memory Saturation, and the Transition to Distributed Computing"
-)
-
-#grid(
-  columns: (1.15fr, 0.85fr),
-  gutter: 10pt,
-  [
-    #card(title: "Throughput (GFLOPS) & SIMD Speedup Factor (ARM NEON)", inset: 5pt)[
-      #align(center)[
-        #image("figures/fig4_simd_vectorisation_impact.png", height: 165pt)
-      ]
-    ]
-    #v(4pt)
-    #rect(width: 100%, stroke: 1pt + c-blue, fill: rgb("#0D1A2D"), radius: 4pt, inset: 6pt)[
-      #text(weight: "bold", size: 8pt, fill: c-blue)[MEMORY WALL & CACHE BANDWIDTH SATURATION] \
-      #text(size: 7.5pt, fill: rgb("#E2E8F0"))[
-        At $n = 2048$, working set reaches $96$ MB, far exceeding the $16$ MB shared L2 cache. All 8 cores contend for the 100 GB/s unified memory bus. As bandwidth saturates, SIMD arithmetic execution units become memory-starved, capping parallel efficiency.
-      ]
-    ]
-  ],
-  [
-    #card(title: "Assembly Vectorisation Evidence", border-color: c-border, inset: 5pt)[
-      #text(size: 7.5pt, fill: rgb("#E2E8F0"))[
-        - *Vector Instructions:* Clang generates `fmla.2d v, v, v[0]` (128-bit NEON FMA operating on two `float64` elements).
-        - *Unrolling:* 4x unrolled inner loop issues 8 arithmetic updates per cycle, maximizing instruction-level parallelism (ILP).
-      ]
-    ]
-
-    #v(4pt)
-    #card(title: "Core Takeaways for Big Data Engineers", border-color: c-green, inset: 5pt)[
-      #text(size: 7.5pt, fill: rgb("#F1F5F9"))[
-        1. *Always measure p = 1:* OpenMP thread-pool setup incurs measurable overhead ($0.47 times$ relative to pure C).
-        2. *Heterogeneous architectures require dynamic scheduling:* Equal static work chunks leave fast cores stalled at barriers.
-        3. *Respect hardware core limits:* Oversubscribing ($p > 8$) degrades cache residency and triggers context switches.
-        4. *Bridge to Assignment 4:* Shared-memory parallelism hits a physical memory bandwidth ceiling; scaling beyond $n > 10,000$ mandates distributed node partitioning (MPI/Spark).
-      ]
-    ]
-  ]
-)
+      #item(1, coral)[Always measure $p = 1$: the framework itself costs ≈2×.]
+      #v(10pt)
+      #item(2, blue)[Use *threads = physical cores*; more only adds switching.]
+      #v(10pt)
+      #item(3, teal)[On fast + slow cores, *dynamic* scheduling balances the load.]
+      #v(10pt)
+      #item(4, ink)[One machine hits a *memory wall* → next step: distributed computing (Assignment 4).]
+    ],
+  )
+]

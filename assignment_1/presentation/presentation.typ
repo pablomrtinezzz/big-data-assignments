@@ -185,7 +185,7 @@
   [
     #card(title: "Empirical Runtime: Linear Scale (a) & Log-Log Scaling (b)", inset: 5pt)[
       #align(center)[
-        #image("figures/fig1_runtime_comparison.png", height: 165pt)
+        #image("../report/figures/fig1_runtime_comparison.png", height: 165pt)
       ]
     ]
     #v(4pt)
@@ -241,7 +241,7 @@
   [
     #card(title: "Computational Throughput (GFLOPS) & Relative Slowdown", inset: 5pt)[
       #align(center)[
-        #image("figures/fig2_throughput_speedup.png", height: 165pt)
+        #image("../report/figures/fig2_throughput_speedup.png", height: 165pt)
       ]
     ]
     #v(4pt)
@@ -307,7 +307,7 @@
   [
     #card(title: "Memory Scaling: Process Peak RSS vs Raw Payload ($24n^2$ bytes)", inset: 5pt)[
       #align(center)[
-        #image("figures/fig3_memory_scaling.png", height: 165pt)
+        #image("../report/figures/fig3_memory_scaling.png", height: 165pt)
       ]
     ]
     #v(4pt)

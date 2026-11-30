@@ -65,15 +65,11 @@ assignment_3/
 │       ├── fig3_scheduling_heterogeneity.pdf / .png
 │       └── fig4_simd_vectorisation_impact.pdf / .png
 │
-└── presentation/                      # Oral Defense & 4-Slide Presentation
-    ├── presentation.typ               # 4-slide 16:9 widescreen presentation in Typst
-    ├── Assignment03_Presentation.pdf  # Compiled presentation deck
-    ├── presentation.html              # Interactive web-based slide deck viewer with timer and keyboard navigation
-    ├── GUIA_PRESENTACION_ES.md        # Comprehensive presentation script and Q&A defense guide in Spanish
-    ├── guia_conocimiento_presentacion.typ # Typst manuscript for the presentation guide
-    ├── GUIA_PRESENTACION_ES.pdf       # Compiled presentation guide in PDF
-    ├── slides/                        # Rendered 200 DPI PNG slides (slide_1.png to slide_4.png)
-    └── figures/                       # Presentation-ready figures
+└── presentation/                      # Oral defense
+    ├── presentation.typ               # 4-slide 16:9 deck (Typst)
+    ├── Assignment03_Presentation.pdf  # Compiled deck
+    ├── make_figures.py                # Simple slide figures from benchmarks/results
+    └── figures/                       # simple_speedup / simple_scheduling / simple_simd
 ```
 
 ---
@@ -158,5 +154,4 @@ make all
 ## 7. Oral Presentation & Defense Resources
 
 - **4-Slide Presentation Deck:** [`presentation/Assignment03_Presentation.pdf`](./presentation/Assignment03_Presentation.pdf)
-- **Interactive Web Viewer:** Open [`presentation/presentation.html`](./presentation/presentation.html) in any browser (features presenter timer, keyboard arrows, and fullscreen mode).
-- **Spanish Defense Script & Q&A:** [`presentation/GUIA_PRESENTACION_ES.md`](./presentation/GUIA_PRESENTACION_ES.md) and [`presentation/GUIA_PRESENTACION_ES.pdf`](./presentation/GUIA_PRESENTACION_ES.pdf) contain a word-for-word timed script (3:30 min target) and detailed answers to challenging questions from the evaluator.
+- Rebuild both with `make presentation`.
